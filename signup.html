@@ -7,39 +7,56 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<header class="header">
  <div class="bar">
   <a class="brand" href="index.html"><img src="logo.png" alt="Toto logo"><span><strong>Toto</strong><small>Solid basta si Toto!</small></span></a>
-  <a class="btn" href="index.html" style="margin-left:auto">Back to Home</a>
+  <a class="btn" href="index.html">Back to Home</a>
  </div>
 </header>
-<main>
- <section><div class="wrap"><div class="two center">
-  <form id="signupForm" novalidate>
-   <h2>Create an account</h2>
-   <p>Join Toto and start ordering Filipino comfort food.</p>
-   <div class="role-toggle" style="display:flex;gap:.5rem;margin:1rem 0">
-    <button type="button" class="role-btn active" data-role="account">Account</button>
-    <button type="button" class="role-btn" data-role="rider">Rider</button>
-   </div>
-   <input type="hidden" id="suRole" name="role" value="account">
-   <label for="suName">Full Name</label>
-   <input id="suName" type="text" autocomplete="name" placeholder="Juan Dela Cruz"><p class="error" id="suNameErr"></p>
-   <label for="suEmail">Email Address</label>
-   <input id="suEmail" type="email" autocomplete="email" placeholder="toto@gmail.com"><p class="error" id="suEmailErr"></p>
-   <label for="suPhone">Phone Number</label>
-   <input id="suPhone" type="tel" autocomplete="tel" placeholder="09751234567"><p class="error" id="suPhoneErr"></p>
-   <label for="suAddress">Delivery Address</label>
-   <input id="suAddress" type="text" autocomplete="address" placeholder="Mintal, Davao City, Davao del Sur, Philippines 8000"><p class="error" id="suAddressErr"></p>
-   <label for="suPassword">Password</label>
-   <input id="suPassword" type="password" autocomplete="new-password" placeholder="••••••••"><p class="error" id="suPasswordErr"></p>
-   <label for="suConfirmPassword">Confirm Password</label>
-   <input id="suConfirmPassword" type="password" autocomplete="new-password" placeholder="••••••••"><p class="error" id="suConfirmPasswordErr"></p>
-   <p class="error" id="suFormErr" style="margin-bottom:.8rem"></p>
-   <p><button type="submit" class="btn gold">Sign Up</button></p>
-   <p class="center" style="margin-top:.8rem">Already have an account? <a href="signin.html">Sign in</a></p>
-  </form>
- </div></div></section>
+<main class="auth-page">
+ <div class="auth-wrap">
+  <div class="auth-card">
+   <form id="signupForm" novalidate>
+    <h2>Create an account</h2>
+    <p class="sub">Join Toto and start ordering Filipino comfort food.</p>
+    <div class="role-toggle">
+     <button type="button" class="role-btn active" data-role="vendor">Vendor</button>
+     <button type="button" class="role-btn" data-role="vendee">Vendee</button>
+     <button type="button" class="role-btn" data-role="rider">Rider</button>
+    </div>
+    <input type="hidden" id="suRole" name="role" value="vendor">
+    <label for="suName">Full Name</label>
+    <input id="suName" type="text" autocomplete="name" placeholder="Juan Dela Cruz"><p class="error" id="suNameErr"></p>
+    <label for="suEmail">Email Address</label>
+    <input id="suEmail" type="email" autocomplete="email" placeholder="toto@gmail.com"><p class="error" id="suEmailErr"></p>
+    <label for="suPhone">Phone Number</label>
+    <input id="suPhone" type="tel" autocomplete="tel" placeholder="09751234567"><p class="error" id="suPhoneErr"></p>
+    <label for="suAddress">Delivery Address</label>
+    <input id="suAddress" type="text" autocomplete="address" placeholder="Mintal, Davao City, Davao del Sur, Philippines 8000"><p class="error" id="suAddressErr"></p>
+    <label for="suPassword">Password</label>
+    <input id="suPassword" type="password" autocomplete="new-password" placeholder="••••••••"><p class="error" id="suPasswordErr"></p>
+    <div class="password-strength">
+     <div class="strength-label"><span>Password strength</span><span id="strengthText">—</span></div>
+     <div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
+    </div>
+    <div class="password-requirements">
+     <h4>Password requirements</h4>
+     <ul>
+      <li data-req="length">At least 8 characters</li>
+      <li data-req="upper">One uppercase letter (A–Z)</li>
+      <li data-req="lower">One lowercase letter (a–z)</li>
+      <li data-req="digit">One number (0–9)</li>
+      <li data-req="special">One special character (e.g. !@#$%^&*)</li>
+     </ul>
+    </div>
+    <label for="suConfirmPassword">Confirm Password</label>
+    <input id="suConfirmPassword" type="password" autocomplete="new-password" placeholder="••••••••"><p class="error" id="suConfirmPasswordErr"></p>
+    <p class="error" id="suFormErr" style="margin-bottom:.8rem"></p>
+    <p><button type="submit" class="btn full">Sign Up</button></p>
+    <p class="center" style="margin-top:.8rem">Already have an account? <a href="signin.html">Sign in</a></p>
+   </form>
+  </div>
+ </div>
 </main>
 <footer><p><strong>Toto</strong> – Solid basta si Toto! &nbsp;|&nbsp; Filipino food ordering and delivery</p></footer>
 <script src="main.js"></script>

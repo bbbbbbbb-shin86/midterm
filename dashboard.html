@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Toto - Solid basta si Toto!</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+ <div class="bar">
+  <a class="brand" href="index.html"><img src="logo.png" alt="Toto logo"><span><strong>Toto</strong><small>Solid basta si Toto!</small></span></a>
+  <button id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+   <nav id="mainNav" aria-label="Main navigation"><ul>
+    <li><a href="index.html">Home</a></li>
+    <li class="vendee-only"><a href="menu.html">Menu</a></li>
+    <li><a href="about.html">About Us</a></li>
+   <li><a href="contact.html">Contact Us</a></li>
+   <li class="signed-in-only"><a href="dashboard.html" class="active" aria-current="page">Dashboard</a></li>
+   <li class="auth-only"><a href="signin.html">Sign In</a></li>
+   <li class="auth-only"><a href="signup.html">Sign Up</a></li>
+   <li class="signed-in-only"><a href="dashboard.html" id="navUserName"></a></li>
+   <li class="signed-in-only"><a href="#" id="navLogout">Log Out</a></li>
+   <li class="vendee-only"><a href="menu.html">🛒 Cart<span class="badge" id="cartBadge">0</span></a></li>
+  </ul></nav>
+ </div>
+</header>
+<main>
+ <section class="dash-head"><div class="wrap">
+  <div class="dash-intro">
+   <h1>Dashboard</h1>
+   <p>Welcome back, <strong id="dashName"></strong> <span class="role-badge" id="dashRole"></span></p>
+   <a class="btn" href="#" id="dashLogout">Log Out</a>
+  </div>
+ </div></section>
+ <section><div class="wrap">
+  <div class="stats" id="dashStats"></div>
+  <div class="dash-tabs">
+   <button class="tab active" data-tab="overview">Overview</button>
+   <button class="tab" data-tab="orders">Orders</button>
+   <button class="tab" data-tab="profile">Profile</button>
+  </div>
+  <div id="tab-overview"></div>
+  <div id="tab-orders" class="hidden"></div>
+  <div id="tab-profile" class="hidden"></div>
+ </div></section>
+</main>
+<footer><p><strong>Toto</strong> – Solid basta si Toto! &nbsp;|&nbsp; Filipino food ordering and delivery</p></footer>
+<script src="main.js"></script>
+</body>
+</html>
