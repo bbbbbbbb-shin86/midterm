@@ -59,11 +59,27 @@
       <legend>Payment Method</legend>
       <div class="payment-options">
        <label class="payment-option"><input type="radio" name="coPayment" id="pmCod" value="cod" checked><span class="payment-mark"></span><div class="payment-option-body"><strong>Cash on Delivery</strong><span>Pay with cash when your order arrives</span></div></label>
-       <label class="payment-option"><input type="radio" name="coPayment" id="pmGcash" value="gcash"><span class="payment-mark"></span><div class="payment-option-body"><strong>GCash</strong><span>Send payment to 09751234567 before delivery</span></div></label>
-       <label class="payment-option"><input type="radio" name="coPayment" id="pmMaya" value="maya"><span class="payment-mark"></span><div class="payment-option-body"><strong>Maya</strong><span>Send payment to 09751234567 before delivery</span></div></label>
-       <label class="payment-option"><input type="radio" name="coPayment" id="pmCard" value="card"><span class="payment-mark"></span><div class="payment-option-body"><strong>Credit / Debit Card</strong><span>Securely enter your card details at checkout</span></div></label>
+       <label class="payment-option"><input type="radio" name="coPayment" id="pmGcash" value="gcash"><span class="payment-mark"></span><div class="payment-option-body"><strong>GCash</strong><span>Pay via GCash</span></div></label>
+       <label class="payment-option"><input type="radio" name="coPayment" id="pmMaya" value="maya"><span class="payment-mark"></span><div class="payment-option-body"><strong>Maya</strong><span>Pay via Maya</span></div></label>
+       <label class="payment-option"><input type="radio" name="coPayment" id="pmDebit" value="debit"><span class="payment-mark"></span><div class="payment-option-body"><strong>Debit Card</strong><span>Pay using your debit card</span></div></label>
+       <label class="payment-option"><input type="radio" name="coPayment" id="pmCredit" value="credit"><span class="payment-mark"></span><div class="payment-option-body"><strong>Credit Card</strong><span>Pay using your credit card</span></div></label>
       </div>
       <p class="error" id="coPaymentErr"></p>
+      <div id="gcashMayaDetails" class="hidden" style="margin-top:.75rem">
+        <label for="coPaymentAccount">GCash/Maya Account Number</label>
+        <input id="coPaymentAccount" type="text" placeholder="09XXXXXXXXX">
+        <p class="error" id="coPaymentAccountErr"></p>
+        <button type="button" class="btn small" id="sendOtpBtn">Send OTP</button>
+        <div id="otpSection" class="hidden" style="margin-top:.75rem">
+          <label for="coOtp">Enter OTP</label>
+          <input id="coOtp" type="text" placeholder="6-digit code">
+          <p class="error" id="coOtpErr"></p>
+          <button type="button" class="btn small" id="verifyOtpBtn">Verify OTP</button>
+          <p id="otpStatus" class="msg ok hidden" style="margin-top:.5rem"></p>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:.5rem;margin-top:.5rem"><input type="checkbox" id="coPaymentConfirm"><span>I confirm my payment details before proceeding</span></label>
+      <p class="error" id="coPaymentConfirmErr"></p>
      </fieldset>
      <p><button type="submit" class="btn full">Confirm Order</button></p>
     </form>

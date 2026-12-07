@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 const PHONE_RE = /^(09\d{9}|\+639\d{9})$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ROLE_LABEL = { vendor: "Vendor", vendee: "Vendee", rider: "Rider" };
-const PAYMENT_LABELS = { cod: "Cash on Delivery", gcash: "GCash", maya: "Maya", card: "Credit / Debit Card" };
+const PAYMENT_LABELS = { cod: "Cash on Delivery", gcash: "GCash", maya: "Maya", debit: "Debit Card", credit: "Credit Card" };
 const PAYMENT_DETAILS = {
   cod: "Pay with cash when your order arrives",
   gcash: "Send payment to 09751234567 before delivery",
@@ -216,8 +216,8 @@ if ($("productGrid")){
     let html = "";
     for (const id in cart)
       html += `<div class="row"><span>${cart[id]} × ${products[id].name}</span><span>${peso(products[id].price * cart[id])}</span></div>`;
-    const pm = $("coPayment");
-    const payment = pm ? PAYMENT_LABELS[pm.value] : "";
+    const pm = getPaymentValue();
+    const payment = pm ? PAYMENT_LABELS[pm] : "";
     html += `<div class="row"><span>Subtotal</span><span>${peso(t.sub)}</span></div>
              <div class="row"><span>Delivery fee</span><span>${peso(t.fee)}</span></div>
              ${payment ? `<div class="row"><span>Payment method</span><span>${payment}</span></div>` : ""}
@@ -245,20 +245,76 @@ if ($("productGrid")){
     return message === "";
   };
 
-  const f = { name: $("coName"), phone: $("coPhone"), address: $("coAddress"), payment: $("coPayment") };
+  const getPaymentValue = () => { const r = document.querySelector('input[name="coPayment"]:checked'); return r ? r.value : ""; };
+  const f = { name: $("coName"), phone: $("coPhone"), address: $("coAddress") };
   const e = { name: $("coNameErr"), phone: $("coPhoneErr"), address: $("coAddressErr"), payment: $("coPaymentErr") };
+  const confirmBox = $("coPaymentConfirm");
+  const confirmErr = $("coPaymentConfirmErr");
+  const detailsBox = $("gcashMayaDetails");
+  const accountInput = $("coPaymentAccount");
+  const accountErr = $("coPaymentAccountErr");
+  const otpSection = $("otpSection");
+  const otpInput = $("coOtp");
+  const otpErr = $("coOtpErr");
+  const otpStatus = $("otpStatus");
+  const sendOtpBtn = $("sendOtpBtn");
+  const verifyOtpBtn = $("verifyOtpBtn");
+  const isGcashMaya = () => { const v = getPaymentValue(); return v === "gcash" || v === "maya"; };
+  let generatedOtp = "";
+  let otpVerified = false;
+  const updateDetailsVisibility = () => {
+    if (detailsBox) detailsBox.classList.toggle("hidden", !isGcashMaya());
+    if (!isGcashMaya()) { if (otpSection) otpSection.classList.add("hidden"); otpVerified = false; generatedOtp = ""; }
+  };
+  if (sendOtpBtn) sendOtpBtn.addEventListener("click", () => {
+    const v = accountInput ? accountInput.value.trim() : "";
+    if (v.length < 10) { if (accountErr) accountErr.textContent = "Enter a valid account number."; return; }
+    if (accountErr) accountErr.textContent = "";
+    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+    otpVerified = false;
+    if (otpSection) otpSection.classList.remove("hidden");
+    if (otpStatus) { otpStatus.textContent = "OTP sent. Your code is: " + generatedOtp; otpStatus.classList.remove("hidden"); }
+    if (otpInput) otpInput.value = "";
+    if (otpErr) otpErr.textContent = "";
+  });
+  if (verifyOtpBtn) verifyOtpBtn.addEventListener("click", () => {
+    const entered = otpInput ? otpInput.value.trim() : "";
+    if (entered === generatedOtp && generatedOtp !== "") {
+      otpVerified = true;
+      if (otpErr) otpErr.textContent = "";
+      if (otpStatus) { otpStatus.textContent = "OTP verified successfully."; otpStatus.classList.remove("hidden"); }
+    } else {
+      otpVerified = false;
+      if (otpErr) otpErr.textContent = "Invalid OTP. Please try again.";
+    }
+  });
   const checks = {
     name: () => setFieldError(f.name, e.name, f.name.value.trim().length < 2 ? "Please enter your full name." : ""),
     phone: () => setFieldError(f.phone, e.phone,
       f.phone.value.trim() === "" ? "Phone number is required." :
       !PHONE_RE.test(f.phone.value.replace(/[\s-]/g, "")) ? "Enter a valid PH mobile number, e.g. 09171234567." : ""),
     address: () => setFieldError(f.address, e.address, f.address.value.trim().length < 10 ? "Please enter your complete delivery address (house no., street, barangay, city)." : ""),
-    payment: () => setFieldError(f.payment, e.payment, !f.payment.value ? "Please select a payment method." : "")
+    payment: () => {
+      const v = getPaymentValue();
+      const el = document.querySelector('input[name="coPayment"]:checked') || document.querySelector('input[name="coPayment"]');
+      return setFieldError(el, e.payment, !v ? "Please select a payment method." : "");
+    },
+    paymentConfirm: () => {
+      const val = getPaymentValue();
+      const needsConfirm = val === "gcash" || val === "maya";
+      if (!needsConfirm) { if (confirmErr) confirmErr.textContent = ""; return true; }
+      const accountOk = accountInput && accountInput.value.trim().length >= 10;
+      if (!accountOk) { if (accountErr) accountErr.textContent = "Enter a valid account number."; }
+      else if (accountErr) accountErr.textContent = "";
+      const ok = !!(confirmBox && confirmBox.checked) && accountOk && otpVerified;
+      if (confirmErr) confirmErr.textContent = ok ? "" : "Please confirm your payment details and complete OTP verification before proceeding.";
+      return ok;
+    }
   };
   if ($("checkoutForm")){
     $("checkoutForm").addEventListener("submit", ev => {
       ev.preventDefault();
-      const ok = [checks.name(), checks.phone(), checks.address(), checks.payment()].every(Boolean);
+      const ok = [checks.name(), checks.phone(), checks.address(), checks.payment(), checks.paymentConfirm()].every(Boolean);
       if (!ok || !Object.keys(cart).length) return;
       const t = totals();
       const user = getUser();
@@ -268,7 +324,9 @@ if ($("productGrid")){
         id, customerEmail: user ? user.email : "", customerName: f.name.value.trim(),
         customerPhone: f.phone.value.replace(/[\s-]/g, ""), customerAddress: f.address.value.trim(),
         customerNotes: $("coNotes").value.trim() || "None", items: [], subtotal: t.sub, fee: t.fee, total: t.total,
-        paymentMethod: f.payment.value, status: "pending", createdAt: Date.now()
+        paymentMethod: getPaymentValue(), paymentAccount: isGcashMaya() ? (accountInput ? accountInput.value.trim() : "") : "",
+        paymentAccountName: isGcashMaya() ? (accountNameInput ? accountNameInput.value.trim() : "") : "",
+        status: "pending", createdAt: Date.now()
       };
       for (const pid in cart) order.items.push({ id: pid, name: products[pid].name, qty: cart[pid], price: products[pid].price, total: products[pid].price * cart[pid] });
       const orders = loadOrders();
@@ -285,7 +343,11 @@ if ($("productGrid")){
       }
     });
     Object.keys(f).forEach(k => f[k] && f[k].addEventListener("blur", checks[k]));
-    if ($("coPayment")) $("coPayment").addEventListener("change", renderSummary);
+    document.querySelectorAll('input[name="coPayment"]').forEach(r => r.addEventListener("change", () => { otpVerified = false; generatedOtp = ""; if (otpStatus) otpStatus.classList.add("hidden"); if (otpSection) otpSection.classList.add("hidden"); if (otpInput) otpInput.value = ""; updateDetailsVisibility(); renderSummary(); checks.paymentConfirm(); }));
+    if (confirmBox) confirmBox.addEventListener("change", checks.paymentConfirm);
+    if (accountInput) accountInput.addEventListener("blur", checks.paymentConfirm);
+    if (accountNameInput) accountNameInput.addEventListener("blur", checks.paymentConfirm);
+    updateDetailsVisibility();
   }
 
   function renderReceipt(order){
@@ -384,7 +446,17 @@ if ($("signinForm")){
     if (!ok) return;
 
     const role = roleInput.value;
-    const user = { email: siEmail.value.trim(), name: siEmail.value.trim().split("@")[0], role, signedIn: true, at: Date.now() };
+    const users = loadUsers();
+    const found = users.find(u => u.email === siEmail.value.trim() && u.password === siPassword.value);
+    if (!found) {
+      siFormErr.textContent = "Invalid email or password.";
+      return;
+    }
+    if (found.role !== role) {
+      siFormErr.textContent = "Account type does not match. Please select the correct account type.";
+      return;
+    }
+    const user = { email: found.email, name: found.name, role: found.role, signedIn: true, at: Date.now() };
     setUser(user);
     siFormErr.className = "error ok";
     siFormErr.textContent = "Welcome back! Redirecting to your dashboard...";
@@ -406,9 +478,9 @@ if ($("signupForm")){
   });
 
   const suName = $("suName"), suEmail = $("suEmail"), suPhone = $("suPhone");
-  const suAddress = $("suAddress"), suPassword = $("suPassword"), suConfirm = $("suConfirmPassword");
+  const suPassword = $("suPassword"), suConfirm = $("suConfirmPassword");
   const suNameErr = $("suNameErr"), suEmailErr = $("suEmailErr"), suPhoneErr = $("suPhoneErr");
-  const suAddressErr = $("suAddressErr"), suPasswordErr = $("suPasswordErr"), suConfirmErr = $("suConfirmPasswordErr");
+  const suPasswordErr = $("suPasswordErr"), suConfirmErr = $("suConfirmPasswordErr");
   const suFormErr = $("suFormErr");
   const setFieldError = (input, errEl, message) => {
     errEl.textContent = message;
@@ -446,7 +518,6 @@ if ($("signupForm")){
       !EMAIL_RE.test(suEmail.value.trim()) ? "Enter a valid email address." : "") && ok;
     ok = setFieldError(suPhone, suPhoneErr, suPhone.value.trim() === "" ? "Phone number is required." :
       !PHONE_RE.test(suPhone.value.replace(/[\s-]/g, "")) ? "Enter a valid PH mobile number, e.g. 09751234567." : "") && ok;
-    ok = setFieldError(suAddress, suAddressErr, suAddress.value.trim().length < 10 ? "Please enter your complete delivery address." : "") && ok;
     ok = setFieldError(suPassword, suPasswordErr, suPassword.value.trim() === "" ? "Password is required." :
       suPassword.value.length < 8 ? "Password must be at least 8 characters." : "") && ok;
     ok = setFieldError(suConfirm, suConfirmErr, suConfirm.value !== suPassword.value ? "Passwords do not match." : "") && ok;
@@ -464,14 +535,12 @@ if ($("signupForm")){
       suFormErr.textContent = "An account with this email already exists. Please sign in instead.";
       return;
     }
-    const newUser = { name: suName.value.trim(), email, phone: suPhone.value.replace(/[\s-]/g, ""), address: suAddress.value.trim(), role: roleInput.value, createdAt: Date.now() };
+    const newUser = { name: suName.value.trim(), email, phone: suPhone.value.replace(/[\s-]/g, ""), role: roleInput.value, password: suPassword.value, createdAt: Date.now() };
     users.push(newUser);
     saveUsers(users);
-    const currentUser = { email, name: newUser.name, role: newUser.role, signedIn: true, at: Date.now() };
-    setUser(currentUser);
     suFormErr.className = "error ok";
-    suFormErr.textContent = "Account created! Redirecting to your dashboard...";
-    setTimeout(() => { location.href = "dashboard.html"; }, 600);
+    suFormErr.textContent = "Account created! Please sign in to continue.";
+    setTimeout(() => { location.href = "signin.html"; }, 800);
   });
 }
 
@@ -544,6 +613,7 @@ function renderOverview(){
         <form id="vendorAddForm" style="display:inline-block;vertical-align:top">
           <input type="text" id="vaName" placeholder="Product name" style="width:170px;padding:.6rem;border:2px solid var(--line);border-radius:8px;margin-right:.5rem">
           <input type="number" id="vaPrice" placeholder="Price" style="width:110px;padding:.6rem;border:2px solid var(--line);border-radius:8px;margin-right:.5rem">
+          <input type="file" id="vaImage" accept="image/*" style="margin-right:.5rem">
           <button type="submit" class="btn">Add</button>
         </form>
       </div>`;
@@ -556,12 +626,23 @@ function renderOverview(){
         const name = $("vaName").value.trim();
         const price = Number($("vaPrice").value);
         if (!name || !price) return;
-        const products = loadProducts();
-        products.push({ id: "prod-" + Date.now(), name, price, img: "sinigang.jpg", desc: "Added by vendor.", available: true });
-        saveProducts(products);
-        $("vaName").value = ""; $("vaPrice").value = "";
-        renderVendorProducts();
-        renderProducts();
+        const fileInput = $("vaImage");
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        const finish = (img) => {
+          const products = loadProducts();
+          products.push({ id: "prod-" + Date.now(), name, price, img: img || "sinigang.jpg", desc: "Added by vendor.", available: true });
+          saveProducts(products);
+          $("vaName").value = ""; $("vaPrice").value = ""; if (fileInput) fileInput.value = "";
+          renderVendorProducts();
+          renderProducts();
+        };
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => finish(reader.result);
+          reader.readAsDataURL(file);
+        } else {
+          finish("sinigang.jpg");
+        }
       });
     }
   } else if (role === "vendee"){
@@ -602,7 +683,8 @@ function renderVendorProducts(){
     const el = document.createElement("div");
     el.className = "product-card";
     el.innerHTML =
-      `<h4>${p.name}</h4>
+      `<img src="${p.img}" alt="${p.name}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:.5rem">
+       <h4>${p.name}</h4>
        <div class="price">${peso(p.price)}</div>
        <label style="display:flex;align-items:center;gap:.5rem;margin-top:.6rem;font-size:.9rem">
          <input type="checkbox" ${p.available ? "checked" : ""} data-pid="${p.id}"> Available
